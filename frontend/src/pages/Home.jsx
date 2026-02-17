@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { products } from '../api';
 import { useCart } from '../context/CartContext';
+import ImageSlideshow from '../components/ImageSlideshow';
+import { formatPrice } from '../utils/format';
 
 export default function Home() {
   const [items, setItems] = useState([]);
@@ -23,19 +25,18 @@ export default function Home() {
             key={p.id}
             className="bg-white rounded-xl overflow-hidden shadow-md"
           >
-            <Link to={`/product/${p.id}`} className="block">
-              <div className="aspect-square bg-white flex items-center justify-center overflow-hidden rounded-t-xl">
-                {(p.images?.[0] || p.image_url) ? (
-                  <img
-                    src={p.images?.[0] || p.image_url}
-                    alt={p.name}
-                    className="w-full h-full object-contain p-4"
-                    loading="lazy"
-                  />
-                ) : (
-                  <span className="text-slate-400">Rasm yo'q</span>
-                )}
-              </div>
+            <Link to={`/product/${p.id}`} className="block rounded-t-xl">
+              <ImageSlideshow
+                images={p.images}
+                imageUrl={p.image_url}
+                alt={p.name}
+                className="rounded-t-xl"
+                autoPlay
+                interval={4000}
+                showArrows
+                showDots
+                compact
+              />
             </Link>
             <div className="p-4">
               <Link to={`/product/${p.id}`}>
@@ -44,7 +45,7 @@ export default function Home() {
                 </h2>
               </Link>
               <p className="text-[#008060] font-bold text-xl mt-2">
-                ${Number(p.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                {formatPrice(p.price)}
               </p>
               <div className="flex gap-2 mt-4">
                 <Link

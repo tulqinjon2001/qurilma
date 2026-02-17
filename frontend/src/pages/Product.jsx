@@ -3,33 +3,52 @@ import { useParams, Link } from 'react-router-dom';
 import { products } from '../api';
 import { useCart } from '../context/CartContext';
 import ProductDescription from '../components/ProductDescription';
+import ImageSlideshow from '../components/ImageSlideshow';
+import { formatPrice } from '../utils/format';
 
 export default function Product() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [qty, setQty] = useState(1);
   const { addToCart } = useCart();
 
   useEffect(() => {
-    products.get(id).then(setProduct).catch(() => setProduct(null));
+    setLoading(true);
+    setError(false);
+    products.get(id)
+      .then(setProduct)
+      .catch(() => {
+        setProduct(null);
+        setError(true);
+      })
+      .finally(() => setLoading(false));
   }, [id]);
 
-  if (!product) return <div className="text-center py-12">Yuklanmoqda yoki topilmadi</div>;
+  if (loading) return <div className="text-center py-12">Yuklanmoqda...</div>;
+  if (error) return (
+    <div className="text-center py-12">
+      <p className="text-red-600 text-lg font-semibold mb-4">Mahsulot topilmadi</p>
+      <Link to="/" className="text-emerald-600 hover:underline">← Bosh sahifaga qaytish</Link>
+    </div>
+  );
 
   return (
     <div className="max-w-4xl mx-auto">
       <Link to="/" className="text-emerald-600 hover:underline mb-4 inline-block">← Orqaga</Link>
       <div className="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col md:flex-row">
-        <div className="md:w-1/2 aspect-square md:aspect-auto md:min-h-80 bg-slate-100 flex items-center justify-center overflow-hidden p-4">
-          {(product.images?.[0] || product.image_url) ? (
-            <img
-              src={product.images?.[0] || product.image_url}
-              alt={product.name}
-              className="w-full h-full object-contain max-h-96"
-            />
-          ) : (
-            <span className="text-slate-400">Rasm yo'q</span>
-          )}
+        <div className="md:w-1/2 md:min-h-80 bg-slate-100 overflow-hidden">
+          <ImageSlideshow
+            images={product.images}
+            imageUrl={product.image_url}
+            alt={product.name}
+            className="md:aspect-square"
+            showArrows
+            showDots
+            showThumbnails
+            thumbnailSide
+          />
         </div>
         <div className="md:w-1/2 p-8 flex flex-col justify-center">
           <h1 className="text-2xl font-bold text-slate-800">{product.name}</h1>
@@ -37,7 +56,7 @@ export default function Product() {
             <ProductDescription text={product.description} />
           </div>
           <p className="text-emerald-700 font-bold text-xl mt-4">
-            ${Number(product.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+            {formatPrice(product.price)}
           </p>
           <div className="flex items-center gap-4 mt-6">
             <div className="flex items-center border rounded-lg overflow-hidden">
