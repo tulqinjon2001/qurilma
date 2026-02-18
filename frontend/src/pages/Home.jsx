@@ -18,45 +18,41 @@ export default function Home() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-slate-800 mb-8">POS qurilmalar</h1>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <h1 className="text-2xl font-bold text-slate-800 mb-6">POS qurilmalar</h1>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
         {items.map((p) => (
           <div
             key={p.id}
-            className="bg-white rounded-xl overflow-hidden shadow-md"
+            className="group bg-white rounded-lg border border-slate-200 hover:border-blue-300 overflow-hidden transition-all duration-300 hover:shadow-lg"
           >
-            <Link to={`/product/${p.id}`} className="block rounded-t-xl">
-              <ImageSlideshow
-                images={p.images}
-                imageUrl={p.image_url}
-                alt={p.name}
-                className="rounded-t-xl"
-                autoPlay
-                interval={4000}
-                showArrows
-                showDots
-                compact
-              />
+            <Link to={`/product/${p.id}`} className="block">
+              <div className="aspect-square bg-slate-50 overflow-hidden">
+                <img
+                  src={p.images?.[0] || p.image_url}
+                  alt={p.name}
+                  className="w-full h-full object-contain p-3"
+                />
+              </div>
             </Link>
-            <div className="p-4">
+            <div className="p-3">
               <Link to={`/product/${p.id}`}>
-                <h2 className="font-bold text-slate-800 text-lg line-clamp-2">
+                <h2 className="font-semibold text-slate-800 text-sm line-clamp-2 min-h-[2.5rem] mb-2 hover:text-blue-600 transition-colors">
                   {p.name}
                 </h2>
               </Link>
-              <p className="text-[#008060] font-bold text-xl mt-2">
+              <p className="text-blue-600 font-bold text-lg mb-3">
                 {formatPrice(p.price)}
               </p>
-              <div className="flex gap-2 mt-4">
+              <div className="flex gap-2">
                 <Link
                   to={`/product/${p.id}`}
-                  className="flex-1 text-center py-2.5 border-2 border-[#008060] text-[#008060] font-bold rounded-lg hover:bg-[#008060]/5 transition-colors"
+                  className="flex-1 text-center py-2 text-xs border border-blue-600 text-blue-600 font-semibold rounded-md hover:bg-blue-50 transition-colors"
                 >
                   Batafsil
                 </Link>
                 <button
                   onClick={() => addToCart(p)}
-                  className="flex-1 py-2.5 bg-[#008060] text-white font-bold rounded-lg hover:bg-[#006b52] transition-colors"
+                  className="flex-1 py-2 text-xs bg-blue-600 text-white font-semibold rounded-md hover:bg-blue-700 transition-colors"
                 >
                   Savatga
                 </button>
